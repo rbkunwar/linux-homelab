@@ -1221,3 +1221,246 @@ bot-vnic
 3. ✅ A private SSH key with `-rw-r--r--` is a problem: anyone on the box can read it, and SSH refuses to use it. Should be `-rw-------` = **600**. (A mode is always exactly 10 characters.)
 4. ✅ `chmod 644` on a directory removes **x**. Wording fix: on a directory x doesn't mean "execute", it means **enter the directory and access the files inside**. With only r, I can list names but can't open anything.
 5. ✅ `passwd` is **setuid root** (`-rwsr-xr-x`): it runs as its owner (root), so it can write `/etc/shadow` for me.
+
+---
+
+## Lesson 7: Archives, directory hierarchy, sudo (2.18–2.21, PDF p.65–72)
+
+### Learn
+
+#### 2.18 Archiving and compressing
+Two separate jobs, two tools:
+
+| Tool | Job | Result |
+|---|---|---|
+| **tar** | **bundle** many files/directories into one file (no compression) | `.tar` |
+| **gzip** | **compress** one file | `.gz` |
+| both | bundle, then compress | `.tar.gz` (= `.tgz`) |
+
+**gzip:** `gzip file` → `file.gz` (the original is replaced). `gunzip file.gz` reverses it.
+
+**tar modes** (exactly one of c / x / t), plus options:
+
+| Letter | Meaning |
+|---|---|
+| **c** | **c**reate an archive |
+| **x** | e**x**tract |
+| **t** | **t**able of contents (list, don't unpack) |
+| **v** | verbose: print names (`vv` = more detail) |
+| **f** *file* | the archive file name comes **right after f** |
+| **z** | run gzip/gunzip automatically |
+| **p** | preserve permissions when extracting |
+
+```bash
+tar cvf archive.tar dir/        # create
+tar tvf archive.tar             # look inside FIRST
+tar xvf archive.tar             # extract (the .tar stays)
+tar czvf archive.tar.gz dir/    # create + gzip
+tar ztvf archive.tar.gz         # list a compressed archive
+tar xzvf archive.tar.gz         # extract a compressed archive
+zcat file.tar.gz | tar xvf -    # the long way: zcat = gunzip -dc, "-" = stdin
+```
+
+Rules:
+- **Always `t` before `x`.** Check that everything sits under one top directory, or you dump a mess into the current directory. Unsure? Extract inside a new empty directory.
+- Read `.tar.gz` **right to left**: undo `.gz` first, then `.tar`.
+- Others: **xz** (`.xz`, smaller, slower), **bzip2** (`.bz2`), **zip/unzip** (Windows-compatible).
+
+#### 2.19 Directory hierarchy
+
+| Directory | What lives there |
+|---|---|
+| `/bin` | programs (ls, cp...). Today a link to `/usr/bin` |
+| `/sbin` | system admin programs (link to `/usr/sbin`) |
+| `/etc` | **system configuration** (passwd, ssh, network). "ET-see" |
+| `/home` | users' personal directories |
+| `/root` | root's home directory |
+| `/lib` | shared libraries (link to `/usr/lib`) |
+| `/dev` | device files (Ch3) |
+| `/proc` | processes and kernel info as files (virtual, not on disk) |
+| `/sys` | devices and system interface (virtual, Ch3) |
+| `/run` | runtime data: PID files, sockets. `/var/run` links to it |
+| `/tmp` | temporary files, cleared at boot. Nothing important here! |
+| `/var` | data that changes: **`/var/log`** logs, caches, spools. `/var/tmp` survives reboots |
+| `/usr` | most of the system: `/usr/bin`, `/usr/lib`, `/usr/share`, `/usr/include`. No user files despite the name |
+| `/usr/local` | software the **admin** installs by hand |
+| `/opt` | third-party software |
+| `/boot` | kernel and boot loader files (Ch5) |
+| `/media`, `/mnt` | mount points for removable or temporary disks |
+
+**Kernel:** the file `/boot/vmlinuz`. Loadable kernel modules (drivers) live in `/lib/modules/<version>/`.
+
+#### 2.20 sudo
+Why not just log in as root / keep a root shell?
+- no record of **what** was changed
+- no record of **who** changed it
+- not your normal shell environment
+- needs a shared root password
+
+**sudo** = run **one command** as root, as yourself, **logged**.
+
+`/etc/sudoers` grants the rights. Format: `who  where = (as whom)  what`
+```
+root        ALL=(ALL:ALL) ALL          # root: any host, as any user, any command
+%sudo       ALL=(ALL:ALL) ALL          # % = group: everyone in group sudo
+user1       ALL=(ALL) NOPASSWD: ALL    # no password prompt
+```
+- Edit **only with `visudo`**: it checks the syntax before saving. A broken sudoers file can lock everyone out of root.
+- Extra files go in `/etc/sudoers.d/`.
+- `sudo -l` shows what **I** may run.
+- Logs: `journalctl SYSLOG_IDENTIFIER=sudo` (older systems: `/var/log/auth.log`).
+
+### Lab: real output
+
+#### tar and gzip on fake feed logs (Pi)
+Three fake tick logs, 3,000 lines each:
+```
+-rw-rw-r-- 122500 logs/feed-01.log
+-rw-rw-r-- 122500 logs/feed-02.log
+-rw-rw-r-- 122500 logs/feed-03.log
+```
+| Step | Size | Note |
+|---|---|---|
+| one log | 122,500 bytes | |
+| `gzip one.log` | **12,386** | ~10x smaller: logs are repetitive text |
+| `tar cvf logs.tar logs` | **378,880** | *bigger* than the 3 files (367,500): tar adds headers, no compression |
+| `tar czf logs.tar.gz logs` | **37,187** | ~10x smaller |
+| `xz` of the tar | **14,448** | smaller again, but slower |
+
+```
+$ tar tvf logs.tar
+drwxrwxr-x rabindrakunwar/rabindrakunwar      0 2026-11-14 22:49 logs/
+-rw-rw-r-- rabindrakunwar/rabindrakunwar 122500 2026-11-14 22:49 logs/feed-03.log
+...
+```
+tar stores **permissions, owner and dates**, which is why it's used for backups. Everything is under `logs/`, so it's safe to extract.
+
+Real compressed logs on both machines: `/var/log/*.gz` (old logs are rotated and gzipped). Read without unpacking: `zcat /var/log/syslog.2.gz | less` or `zgrep`.
+
+#### `ls /` on both
+```
+Pi: bin boot dev etc home lib lost+found media mnt opt proc root run sbin snap srv swapfile sys tmp usr var
+VM: same, plus lib32 lib64 libx32 (x86 multi-architecture) and *.usr-is-merged markers
+```
+```
+lrwxrwxrwx bin  -> usr/bin        drwx------ root        (only root may enter)
+lrwxrwxrwx lib  -> usr/lib        drwxrwxrwt tmp         (sticky)
+lrwxrwxrwx sbin -> usr/sbin       dr-xr-xr-x proc, sys   (virtual)
+lrwxrwxrwx /var/run -> /run       -rw------- swapfile
+```
+Sizes:
+| | Pi | VM |
+|---|---|---|
+| /usr | 6.1G | 3.6G |
+| /var | 4.5G | **5.2G** (bigger than /usr: logs and caches are worth a look) |
+| /etc | 12M | 6.9M |
+| /home | 1.7G | 1.9G |
+
+`/opt` and `/usr/local/bin` are nearly empty on both: a clean place for our trading-infra-lab files.
+
+#### Kernel files: a finding
+```
+Pi: /boot/vmlinuz -> vmlinuz-7.0.0-1023-raspi     but  uname -r = 7.0.0-1020-raspi
+VM: /boot/vmlinuz -> vmlinuz-7.0.0-1016-...       but  uname -r = 7.0.0-1013-...
+```
+On **both** machines a newer kernel is installed but the **old one is still running**: kernel updates only take effect after a **reboot**. `/lib/modules` holds 6 old versions on the Pi and 12 on the VM. In a trading firm, reboots happen in planned maintenance windows, outside market hours.
+
+#### sudo audit (read-only) on both machines
+| | Pi (ops-pi) | VM (prod-vm) |
+|---|---|---|
+| `sudo -l` (me) | `(ALL) NOPASSWD: ALL` | `(ALL) NOPASSWD: ALL` |
+| members of group **sudo** | rabindrakunwar | ubuntu, **adminrabin** |
+| root account | locked (`L`) | locked (`L`) |
+| extra sudoers.d files | my user: NOPASSWD ALL | cloud-init: ubuntu NOPASSWD ALL; a cloud-agent service account with a long list of root commands |
+| sudo log lines | 113 | 351 |
+
+Human accounts on the VM:
+| User | UID | Groups | Password | SSH key | sudo |
+|---|---|---|---|---|---|
+| ubuntu | 1001 | sudo, adm, ... | locked | yes | **yes (no password)** |
+| adminrabin | 1003 | sudo, users | set | no | **yes** |
+| rabin | 1002 | users, developers | set | no | no |
+| opc | 1000 | (none) | locked | **yes** | no |
+
+What the audit tells me:
+- **Root is locked on both**: nobody logs in as root; everything goes through sudo and is logged. ✅
+- **Every sudo command is logged with who, where and what:**
+  ```
+  sudo[...]: rabindrakunwar : PWD=/home/rabindrakunwar/linux-project ; USER=root ; COMMAND=/usr/bin/grep ...
+  ```
+- ⚠️ **NOPASSWD: ALL** on both: convenient, but anyone who gets my session gets root with no extra check.
+- ⚠️ `opc` on the VM has an SSH key (a second way in) that I don't use: review.
+- ⚠️ The cloud-agent service account may run cp, mv, rm, cat, tee as root: effectively root. Provider default; note it.
+
+#### My own lab run: tar on both machines (2026-11-16/17)
+Three logs made with `seq 1 30000`, in `~/lab/tarlab`:
+
+| | Pi | VM |
+|---|---|---|
+| 3 logs (`feed-1..3.log`) | 3 × 168,894 = 506,682 | same |
+| `logs.tar` | 512,000 | 512,000 |
+| `logs.tar.gz` | 200,625 | 200,587 |
+
+```
+$ tar tzvf logs.tar.gz                      # look first: every line starts with logs/
+drwxrwxr-x ubuntu/ubuntu      0 2026-11-16 13:09 logs/
+-rw-rw-r-- ubuntu/ubuntu 168894 2026-11-16 13:09 logs/feed-3.log
+...
+$ mkdir restore && cd restore && tar xzvf ../logs.tar.gz && ls -l logs
+-rw-rw-r-- 1 ubuntu ubuntu 168894 Nov 16 13:09 feed-1.log    # same mode, size and date as the original
+```
+What I learned:
+- `logs.tar` is **bigger** than the files (512,000 vs 506,682): tar only packs and adds a 512-byte header per entry, then pads the archive to a whole block.
+- gzip only made it **~2.5x** smaller, but yesterday's tick logs shrank ~10x. `seq` numbers are all different; gzip shrinks text that **repeats**. Compression depends on the content.
+- The `.tar.gz` differs by a few bytes between machines: gzip stores a timestamp and the file names/dates inside differ.
+- tar keeps **mode, owner and modification time**, so restored files are identical to the originals: that's why it's used for backups.
+- Extracting into a new empty `restore/` folder is the safe habit.
+- `ls` shows `logs.tar` and `logs.tar.gz` in **red** = archive.
+- **Mistake on the Pi:** I skipped `tar czvf`, so the extract step had nothing to unpack and I ran `mkdir restore && cd restore` twice, making an empty `restore/restore`. Fixed with `rm -r restore` and redone. Lesson: if a command prints an error, stop and read it.
+
+`sudo -l` on the VM:
+```
+User ubuntu may run the following commands on bot-vnic:
+    (ALL : ALL) ALL            <- from group sudo (would ask a password)
+    (ALL) NOPASSWD: ALL        <- from cloud-init's sudoers.d file: no password
+```
+Two rules match; the NOPASSWD one wins, so `ubuntu` never gets a password prompt. `secure_path` is the PATH sudo uses, so a fake `ls` in my home can't be run as root by accident.
+
+Kernel check: Pi runs 1020 but 1023 is installed; VM runs 1013 but 1016 is installed. Both need a reboot.
+
+#### Lesson 7 quiz (2026-11-17)
+| # | Question | My answer | Result |
+|---|---|---|---|
+| 1 | tar vs gzip? | tar puts many files in one file; gzip compresses | ✅ Detail: gzip compresses **one** file only, so we tar first, then gzip |
+| 2 | c, x, t, z, f? | create, extract, list without unpacking, use gzip, archive file name comes right after | ✅ Only one mode (c/x/t) at a time; `f` must be directly followed by the name |
+| 3 | Where are (a) the SSH server config, (b) the logs? | don't know | ❌ taught: (a) `/etc/ssh/sshd_config` (`d` = daemon = server; `ssh_config` is the client), (b) `/var/log` (`syslog`, `auth.log`, old ones `.gz`) or `journalctl`. Memory trick: `/etc` = how it's set up, `/var/log` = what happened |
+| 4 | Why sudo instead of root login? | logs who ran what; no shared root password | ✅ Third reason: least privilege (allow only some commands) |
+| 5 | How to edit /etc/sudoers, why not vi? | ?? | ❌ taught: `sudo visudo` checks syntax before saving and locks the file. A broken sudoers + locked root = nobody can become root (locked out with the key inside). Check safely: `sudo visudo -c`. Own rules: `sudo visudo -f /etc/sudoers.d/<name>` |
+| Bonus | `s` in `drwxr-s---` on logs? | (next session) | |
+
+Retry Q3, Q5 and the bonus next session before ticking 2.18–2.21.
+
+### Interview angle
+- **"Create and extract a tar.gz"**: `tar czvf x.tar.gz dir/`, `tar xzvf x.tar.gz`; list first with `tar tzvf`.
+- **"tar vs gzip?"** tar bundles, gzip compresses.
+- **"Where are logs / configs / temp files / manually installed software?"** `/var/log`, `/etc`, `/tmp`, `/usr/local` or `/opt`.
+- **"/proc?"** A virtual filesystem: the kernel shows processes and settings as files; nothing is on disk.
+- **"Why sudo instead of logging in as root?"** Accountability (who/what is logged), least privilege (limit commands per user), no shared root password.
+- **"How do you edit sudoers?"** `visudo`, never a plain editor.
+- **"You patched the kernel. Is the server safe now?"** Not until it reboots: compare `uname -r` with `/boot/vmlinuz`.
+
+#### Reading a real `ls -l`: my VM home directory (2026-11-14)
+```
+drwxr-xr-x 3 ubuntu     ubuntu       12288 Aug 18 12:24 Crypto
+-rw-rw-r-- 1 ubuntu     ubuntu         705 Jul 24 11:53 crontab.bak.20260724115345
+-rw-rw-r-- 1 ubuntu     ubuntu     8443605 Aug 18 12:22 crypto_bot_backup_20260818.tar.gz
+drwxrwxr-x 3 ubuntu     ubuntu        4096 Nov  9 13:26 lab
+drwxrwxr-x 6 adminrabin adminrabin    4096 Sep  8 12:53 trading_infra_sim
+```
+Columns: **mode, link count, owner (user), group, size in bytes, modified date, name**.
+- Owner and group both say `ubuntu`: the default "user private group" (same name as the user).
+- Files are 664 and directories 775: umask 002 at work. `Crypto` is 755 (made with a different umask or chmod).
+- `crypto_bot_backup_20260818.tar.gz` is shown in **red**: ls colours archives red. 8,443,605 bytes ≈ 8.4 MB. Look inside without unpacking: `tar tzvf crypto_bot_backup_20260818.tar.gz | less`.
+- `crontab.bak.<date>`: backups taken before editing the crontab; date in the file name is good practice (cron comes in Ch7).
+- `trading_infra_sim` is owned by **adminrabin**, inside ubuntu's home: `ubuntu` can read it (r-x for other) but can't change it without sudo. Shows why ownership matters when several accounts work on one box.
+- `total 8296` = disk blocks (KB) used by the files directly in this directory.
