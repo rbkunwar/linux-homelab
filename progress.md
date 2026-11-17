@@ -11,6 +11,28 @@ Mark a section `[x]` only after the quiz is passed.
 
 Priority: **Core** = commonly needed on the job and asked in interviews. **Medium** = useful background. **Low** = skim.
 
+## Learning path for a trading-infra job (decided 2026-11-18)
+
+Focus on what a Linux/infra engineer at a trading firm uses every day. Low-value chapters are removed; old or rarely used sections are marked **skim** (5-minute summary, no lab) or ~~struck through~~ (skipped).
+
+| Order | Chapter | Why it matters for trading infra |
+|---|---|---|
+| ✅ | Ch1, Ch2 | foundations |
+| 1 | Ch3 Devices (finish fast) | disk speed/health, stable NIC and disk names (udev) |
+| 2 | Ch4 Disks & filesystems | "disk full" is a top incident; mounts, fstab, UUIDs |
+| 3 | **Ch9 Networking** | market data (UDP multicast), orders (TCP), latency, routing, firewalls |
+| 4 | **Ch10 Network services** | ss, tcpdump, sockets, SSH server, network security |
+| 5 | Ch6 systemd | every trading service runs as a unit (INC-001 fix) |
+| 6 | Ch7 Logs, time, cron, users | time sync is critical in trading; cron jobs; log rotation |
+| 7 | Ch8 Processes & resources | CPU/memory/IO troubleshooting, cgroups (needed for containers) |
+| 8 | Ch11 Shell scripts | automation, health checks, runbooks |
+| 9 | Ch5 Boot (fast) | GRUB, kernel parameters, "server won't boot" |
+| 10 | Ch12 File transfer (rsync only) | backups, moving tick data |
+| 11 | **Ch17 + Docker → Kubernetes** | containers and orchestration |
+| 12 | Beyond the book | Ansible, Prometheus/Grafana, firewalls, cloud, RHEL |
+| skim | Ch13 User environments, Ch15 Dev tools | one short session each |
+| removed | ~~Ch14 Desktop & printing~~, ~~Ch16 Compiling C source~~ | not used on trading servers |
+
 ## Chapter 1: The Big Picture
 Book p.1 (PDF p.27) · Priority: Core
 
@@ -54,7 +76,7 @@ Book p.47 (PDF p.73) · Priority: Core
 - [ ] 3.3 dd and Devices
 - [ ] 3.4 Device Name Summary
 - [ ] 3.5 udev
-- [ ] 3.6 In-Depth: SCSI and the Linux Kernel
+- [ ] ~~3.6 In-Depth: SCSI and the Linux Kernel~~ (skipped)
 
 ## Chapter 4: Disks and Filesystems
 Book p.69 (PDF p.95) · Priority: Core
@@ -64,7 +86,7 @@ Book p.69 (PDF p.95) · Priority: Core
 - [ ] 4.3 Swap Space
 - [ ] 4.4 The Logical Volume Manager
 - [ ] 4.5 Looking Forward: Disks and User Space
-- [ ] 4.6 Inside a Traditional Filesystem
+- [ ] 4.6 Inside a Traditional Filesystem (skim)
 
 ## Chapter 5: How the Linux Kernel Boots
 Book p.117 (PDF p.143) · Priority: Core
@@ -74,9 +96,9 @@ Book p.117 (PDF p.143) · Priority: Core
 - [ ] 5.3 Kernel Parameters
 - [ ] 5.4 Boot Loaders
 - [ ] 5.5 GRUB Introduction
-- [ ] 5.6 UEFI Secure Boot Problems
-- [ ] 5.7 Chainloading Other Operating Systems
-- [ ] 5.8 Boot Loader Details
+- [ ] ~~5.6 UEFI Secure Boot Problems~~ (skipped)
+- [ ] ~~5.7 Chainloading Other Operating Systems~~ (skipped)
+- [ ] 5.8 Boot Loader Details (skim)
 
 ## Chapter 6: How User Space Starts
 Book p.137 (PDF p.163) · Priority: Core
@@ -84,10 +106,10 @@ Book p.137 (PDF p.163) · Priority: Core
 - [ ] 6.1 Introduction to init
 - [ ] 6.2 Identifying Your init
 - [ ] 6.3 systemd
-- [ ] 6.4 System V Runlevels
-- [ ] 6.5 System V init
+- [ ] ~~6.4 System V Runlevels~~ (skipped)
+- [ ] ~~6.5 System V init~~ (skipped)
 - [ ] 6.6 Shutting Down Your System
-- [ ] 6.7 The Initial RAM Filesystem
+- [ ] 6.7 The Initial RAM Filesystem (skim)
 - [ ] 6.8 Emergency Booting and Single-User Mode
 - [ ] 6.9 Looking Forward
 
@@ -139,14 +161,14 @@ Book p.223 (PDF p.249) · Priority: Core
 - [ ] 9.17 The Transport Layer: TCP, UDP, and Services
 - [ ] 9.18 Revisiting a Simple Local Network
 - [ ] 9.19 Understanding DHCP
-- [ ] 9.20 Automatic IPv6 Network Configuration
+- [ ] 9.20 Automatic IPv6 Network Configuration (skim)
 - [ ] 9.21 Configuring Linux as a Router
 - [ ] 9.22 Private Networks (IPv4)
 - [ ] 9.23 Network Address Translation (IP Masquerading)
 - [ ] 9.24 Routers and Linux
 - [ ] 9.25 Firewalls
-- [ ] 9.26 Ethernet, IP, ARP, and NDP
-- [ ] 9.27 Wireless Ethernet
+- [ ] 9.26 Ethernet, IP, ARP, and NDP (skim)
+- [ ] ~~9.27 Wireless Ethernet~~ (skipped)
 - [ ] 9.28 Summary
 
 ## Chapter 10: Network Applications and Services
@@ -155,13 +177,13 @@ Book p.269 (PDF p.295) · Priority: Core
 - [ ] 10.1 The Basics of Services
 - [ ] 10.2 A Closer Look
 - [ ] 10.3 Network Servers
-- [ ] 10.4 Pre-systemd Network Connection Servers: inetd/xinetd
+- [ ] ~~10.4 Pre-systemd Network Connection Servers: inetd/xinetd~~ (skipped)
 - [ ] 10.5 Diagnostic Tools
-- [ ] 10.6 Remote Procedure Calls
+- [ ] ~~10.6 Remote Procedure Calls~~ (skipped)
 - [ ] 10.7 Network Security
 - [ ] 10.8 Looking Forward
 - [ ] 10.9 Network Sockets
-- [ ] 10.10 Unix Domain Sockets
+- [ ] 10.10 Unix Domain Sockets (skim)
 
 ## Chapter 11: Introduction to Shell Scripts
 Book p.291 (PDF p.317) · Priority: Core
@@ -186,15 +208,15 @@ Book p.315 (PDF p.341) · Priority: Core
 
 - [ ] 12.1 Quick Copy
 - [ ] 12.2 rsync
-- [ ] 12.3 Introduction to File Sharing
-- [ ] 12.4 Sharing Files with Samba
-- [ ] 12.5 SSHFS
-- [ ] 12.6 NFS
-- [ ] 12.7 Cloud Storage
-- [ ] 12.8 The State of Network File Sharing
+- [ ] ~~12.3 Introduction to File Sharing~~ (skipped)
+- [ ] ~~12.4 Sharing Files with Samba~~ (skipped)
+- [ ] 12.5 SSHFS (skim)
+- [ ] ~~12.6 NFS~~ (skipped)
+- [ ] ~~12.7 Cloud Storage~~ (skipped)
+- [ ] ~~12.8 The State of Network File Sharing~~ (skipped)
 
 ## Chapter 13: User Environments
-Book p.335 (PDF p.361) · Priority: Core
+Book p.335 (PDF p.361) · Priority: Skim (one short session)
 
 - [ ] 13.1 Guidelines for Creating Startup Files
 - [ ] 13.2 When to Alter Startup Files
@@ -204,40 +226,18 @@ Book p.335 (PDF p.361) · Priority: Core
 - [ ] 13.6 Startup File Pitfalls
 - [ ] 13.7 Further Startup Topics
 
-## Chapter 14: A Brief Survey of the Linux Desktop and Printing
-Book p.347 (PDF p.373) · Priority: Low (desktop/printing, rarely asked)
-
-- [ ] 14.1 Desktop Components
-- [ ] 14.2 Are You Running Wayland or X?
-- [ ] 14.3 A Closer Look at Wayland
-- [ ] 14.4 A Closer Look at the X Window System
-- [ ] 14.5 D-Bus
-- [ ] 14.6 Printing
-- [ ] 14.7 Other Desktop Topics
-
 ## Chapter 15: Development Tools
-Book p.363 (PDF p.389) · Priority: Medium
+Book p.363 (PDF p.389) · Priority: Skim (gcc, make, shared libraries only)
 
 - [ ] 15.1 The C Compiler
 - [ ] 15.2 make
-- [ ] 15.3 Lex and Yacc
+- [ ] ~~15.3 Lex and Yacc~~ (skipped)
 - [ ] 15.4 Scripting Languages
-- [ ] 15.5 Java
-- [ ] 15.6 Looking Forward: Compiling Packages
-
-## Chapter 16: Introduction to Compiling Software from C Source Code
-Book p.385 (PDF p.411) · Priority: Medium
-
-- [ ] 16.1 Software Build Systems
-- [ ] 16.2 Unpacking C Source Packages
-- [ ] 16.3 GNU Autoconf
-- [ ] 16.4 Installation Practice
-- [ ] 16.5 Applying a Patch
-- [ ] 16.6 Troubleshooting Compiles and Installations
-- [ ] 16.7 Looking Forward
+- [ ] ~~15.5 Java~~ (skipped)
+- [ ] ~~15.6 Looking Forward: Compiling Packages~~ (skipped)
 
 ## Chapter 17: Virtualization
-Book p.401 (PDF p.427) · Priority: Core
+Book p.401 (PDF p.427) · Priority: Core, followed by Docker and Kubernetes
 
 - [ ] 17.1 Virtual Machines
 - [ ] 17.2 Containers
