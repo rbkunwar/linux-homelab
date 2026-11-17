@@ -1436,9 +1436,13 @@ Kernel check: Pi runs 1020 but 1023 is installed; VM runs 1013 but 1016 is insta
 | 3 | Where are (a) the SSH server config, (b) the logs? | don't know | ❌ taught: (a) `/etc/ssh/sshd_config` (`d` = daemon = server; `ssh_config` is the client), (b) `/var/log` (`syslog`, `auth.log`, old ones `.gz`) or `journalctl`. Memory trick: `/etc` = how it's set up, `/var/log` = what happened |
 | 4 | Why sudo instead of root login? | logs who ran what; no shared root password | ✅ Third reason: least privilege (allow only some commands) |
 | 5 | How to edit /etc/sudoers, why not vi? | ?? | ❌ taught: `sudo visudo` checks syntax before saving and locks the file. A broken sudoers + locked root = nobody can become root (locked out with the key inside). Check safely: `sudo visudo -c`. Own rules: `sudo visudo -f /etc/sudoers.d/<name>` |
-| Bonus | `s` in `drwxr-s---` on logs? | (next session) | |
+| Bonus | `s` in `drwxr-s---` on logs? | skipped | Explained: **setgid on a directory**. New files inside get the **directory's group** (`traders`) instead of the creator's group (`feedgrp`), so traders can read every new log automatically. Set with `chmod 2750` or `chmod g+s`. Lowercase `s` = setgid + x; capital `S` = setgid without x (a mistake). Not the same as setuid on a program (`passwd`) |
 
-Retry Q3, Q5 and the bonus next session before ticking 2.18–2.21.
+**Retry (next day):**
+- Q3 ✅ `/etc/ssh/sshd_config` and `/var/log`.
+- Q5 ✅ `sudo visudo`. Why: root is locked on our machines, so sudo is the only way to become root. If sudoers breaks, sudo stops working, and you can't use sudo to fix the file that broke sudo. visudo checks the syntax before saving.
+
+2.18–2.21 ticked: **Chapter 2 complete.**
 
 ### Interview angle
 - **"Create and extract a tar.gz"**: `tar czvf x.tar.gz dir/`, `tar xzvf x.tar.gz`; list first with `tar tzvf`.

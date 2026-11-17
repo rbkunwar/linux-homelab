@@ -41,10 +41,10 @@ Book p.11 (PDF p.37) · Priority: Core
 - [x] 2.15 Understanding Error Messages
 - [x] 2.16 Listing and Manipulating Processes
 - [x] 2.17 File Modes and Permissions
-- [ ] 2.18 Archiving and Compressing Files
-- [ ] 2.19 Linux Directory Hierarchy Essentials
-- [ ] 2.20 Running Commands as the Superuser
-- [ ] 2.21 Looking Forward
+- [x] 2.18 Archiving and Compressing Files
+- [x] 2.19 Linux Directory Hierarchy Essentials
+- [x] 2.20 Running Commands as the Superuser
+- [x] 2.21 Looking Forward
 
 ## Chapter 3: Devices
 Book p.47 (PDF p.73) · Priority: Core
@@ -276,3 +276,4 @@ The book explains how Linux works but skips some day-to-day job skills. We'll co
 | 2026-11-12 to 11-14 | Ch2 Lesson 6: file modes (type + user/group/other), r/w/x on files vs directories, chmod symbolic + octal (644/600/755/700/711), setuid (passwd), sticky bit (/tmp), umask 002 vs 022/077, symbolic links (ln -s, broken links). Lab done on the VM by me. Quiz passed 5/5 with hints | Fixed: mode is exactly 10 characters; x on a directory = enter/access, not "execute"; quotes must match (" vs '). Finding: /home/ubuntu on the VM is 755 (world-readable). Learned: exit closes a pane, Ctrl-b d detaches; `l`/`ll` are aliases |
 | 2026-11-14 | Ch2 Lesson 7 taught (2.18–2.21): tar/gzip (c x t z v f, list before extract), directory hierarchy (/etc, /var/log, /usr, /opt, /proc...), sudo, /etc/sudoers, visudo, sudo logs; read-only sudo audit of both boxes. **First trading-infra-lab task done on both boxes**: feed user + feedgrp, traders group, trader1, /opt/trading layout, role tests, /home/ubuntu 750. New commands used: useradd, groupadd, groupmod, userdel, chown, sudo -u, mkdir -p | **Lesson 7 quiz still to do** (then tick 2.18–2.21). Fixed: ran VM commands on the Pi → reverted with userdel (read the prompt!); feed is a user/group, not a folder (ls -l: 3rd column user, 4th group). Finding: both boxes run an older kernel than the one installed (reboot pending). Planned: trader2/trader3 with real logins |
 | 2026-11-16/17 | Ch2 Lesson 7 lab on both machines: tar cvf / czvf / tzvf / xzvf into restore/, sizes (3 logs 506,682 → .tar 512,000 → .tar.gz ~200,600), tar keeps mode/owner/date, sudo -l (two rules, NOPASSWD wins), kernel running vs installed. Quiz: Q1 tar vs gzip ✅, Q2 c/x/t/z/f ✅, Q4 why sudo ✅; Q3 (/etc/ssh/sshd_config, /var/log) and Q5 (visudo) taught | **Retry Q3, Q5 + bonus (setgid s on logs) next session**, then tick 2.18–2.21. Fixed: skipped tar czvf on the Pi → extract had nothing to unpack (read errors before moving on). Learned: gzip compresses one file; only one mode c/x/t; f is followed by the name; /etc = how it's set up, /var/log = what happened |
+| 2026-11-18 | Lesson 7 retry passed: Q3 (/etc/ssh/sshd_config, /var/log) and Q5 (sudo visudo: syntax check; locked root + broken sudoers = no way back to root). **Chapter 2 complete** | Bonus (setgid s on logs) asked again |
