@@ -6,6 +6,7 @@
 id_*
 *_vm
 .env
+.secrets/
 
 # Separate repo: github.com/rbkunwar/trading-infra-lab
 trading-infra-lab/
