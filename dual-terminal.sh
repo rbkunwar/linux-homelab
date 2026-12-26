@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# dual-terminal.sh - Pi shell on top, Ubuntu VM below, in one tmux session.
+# dual-terminal.sh - Pi shell on top, prod-vm bottom-left, lab-vm bottom-right,
+# all in one tmux session.
 # Usage: ./dual-terminal.sh [start|stop|status]   (default: start)
 
 SESSION="linux"
@@ -15,7 +16,13 @@ start() {
     tmux split-window -v -t "$SESSION:main" \
       "ssh vm; echo; echo 'VM connection closed. Type: ssh vm'; exec bash"
     tmux set-option -p -t "$SESSION:main.1" allow-set-title off
-    tmux select-pane -t "$SESSION:main.1" -T "Ubuntu VM"
+    tmux select-pane -t "$SESSION:main.1" -T "prod-vm"
+
+    # Bottom-right pane: ssh to lab-vm, same idea
+    tmux split-window -h -t "$SESSION:main.1" \
+      "ssh lab; echo; echo 'lab-vm connection closed. Type: ssh lab'; exec bash"
+    tmux set-option -p -t "$SESSION:main.2" allow-set-title off
+    tmux select-pane -t "$SESSION:main.2" -T "lab-vm"
 
     # Settings for THIS session only (no ~/.tmux.conf changes)
     tmux set-option -t "$SESSION" mouse on
